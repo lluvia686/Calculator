@@ -13,12 +13,48 @@ body {
 }
 
 .display {
-  flex: 4;
+  flex: 3.5;
+  background-color: #F8B9B9;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
 }
 
 .buttons {
-  flex: 6;
+  background-color: #F38181;
+  flex: 6.5;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(5, 1fr);
 }
+
+ button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  font-family: "Nunito Sans", sans-serif;
+  font-weight: 600;
+  font-size: 35px;
+  padding: 0;
+}
+
+.buttons button:hover {
+  background-color: rgba(255, 255, 255, 0.25); /* легкая белая дымка */
+}
+
+.buttons button:active {
+  background-color: rgba(0, 0, 0, 0.1); /* легкое затемнение */
+  transform: scale(0.96); /* эффект нажатия */
+}
+
+.menu-icon {
+  color: #F38181;
+  margin-right: auto;
+}
+
+.menu-icon:active {
+  color: rgba(0, 0, 0, 0.1); /* легкое затемнение */
+  transform: scale(0.99); /* эффект нажатия */
+}
+
