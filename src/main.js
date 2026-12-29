@@ -77,6 +77,29 @@ buttons.addEventListener("click", (event) => {
         return
     }
 
+    if (value === "%") {
+        if (operator === null) {
+            if (firstNumber !== "") {
+                const percent = Number(firstNumber) / 100
+                firstNumber = String(Number(percent.toFixed(10)))
+                updateDisplay()
+            }
+            return
+        }
+
+        if (secondNumber !== "") {
+            const num1 = Number(firstNumber)
+            const num2 = Number(secondNumber)
+            const percentValue = (operator === "+" || operator === "-")
+                ? (num1 * num2) / 100
+                : num2 / 100
+
+            secondNumber = String(Number(percentValue.toFixed(10)))
+            updateDisplay()
+        }
+        return
+    }
+
     if (value === "=") {
         if (firstNumber !== "" && operator !== null && secondNumber !== "") {
             const raw = calculate(Number(firstNumber), operator, Number(secondNumber))
