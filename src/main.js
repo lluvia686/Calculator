@@ -5,17 +5,46 @@ const buttons = document.querySelector(".buttons")
 let firstNumber = ""
 let operator = null
 let secondNumber = ""
+let isError = false
 
 function updateDisplay() {
+    if (isError) {
+        display.textContent = "Error"
+        return
+    }
     if (firstNumber === "") {
         display.textContent = "0"
         return
     }
+    display.textContent = operator !== null
+    ? `${firstNumber} ${operator} ${secondNumber}`
+    : firstNumber
+}
 
-    if (operator !== null) {
-        display.textContent = `${firstNumber} ${operator} ${secondNumber}`
-    } else {
-        display.textContent = firstNumber
+function resetCalculator() {
+    firstNumber = ""
+    secondNumber = ""
+    operator = null
+    isError = false
+    updateDisplay()
+}
+
+function appendInput(current, value) {
+    if (value === ".") {
+        if (current.includes(".")) return current
+        return current === "" ? "0." : current + "."
+    }
+    if (current === "0") return value
+    return current + value
+}
+
+function calculate(num1, op, num2) {
+    switch (op) {
+        case "+": return num1 + num2
+        case "-": return num1 - num2
+        case "×": return num1 * num2
+        case "/": return num2 === 0 ? null : num1 / num2
+        default: return null
     }
 }
 
@@ -25,16 +54,17 @@ buttons.addEventListener("click", (event) => {
 
     const value = targetButton.textContent.trim()
 
-    // 1. Cleaning
     if (value === "C") {
-      firstNumber = "";
-      secondNumber = "";
-      operator = null;
-      display.textContent = "0"
-      return
+        resetCalculator()
+        return
     }
 
-    // 2. Button "Delete"
+    if (isError) {
+        const isDigitOrDot = /^[0-9.]$/.test(value)
+        resetCalculator()
+        if (!isDigitOrDot) return
+    }
+
     if (targetButton.dataset.action === "delete") {
         if (secondNumber !== "") {
             secondNumber = secondNumber.slice(0, -1)
@@ -47,35 +77,24 @@ buttons.addEventListener("click", (event) => {
         return
     }
 
-    // 3. Evaluation
-
     if (value === "=") {
         if (firstNumber !== "" && operator !== null && secondNumber !== "") {
-            const num1 = Number(firstNumber)
-            const num2 = Number(secondNumber)
-            let result = 0
-
-            switch (operator) {
-                case "+": result = num1 + num2; break
-                case "-": result = num1 - num2; break
-                case "×": result = num1 * num2; break
-                case "/": result = num2 === 0 ? "Error" : num1 / num2; break
-            }
-
-            firstNumber = result === "Error" ? "" : String(result)
-            secondNumber = ""
-            operator = null
-
-            if (result === "Error") {
-                display.textContent = "Error"
+            const raw = calculate(Number(firstNumber), operator, Number(secondNumber))
+            if (raw === null || !Number.isFinite(raw)) {
+                firstNumber = ""
+                secondNumber = ""
+                operator = null
+                isError = true
             } else {
-                updateDisplay()
+                firstNumber = String(Number(raw.toFixed(10)))
+                secondNumber = ""
+                operator = null
             }
+            updateDisplay()
         }
         return
     }
 
-    // 4. Choose operator
     if (["+", "-", "×", "/"].includes(value)) {
         if (firstNumber !== "") {
             operator = value
@@ -84,17 +103,13 @@ buttons.addEventListener("click", (event) => {
         return
     }
 
-    // Type numbers and dots
+    if (!/^[0-9.]$/.test(value)) return
+
     if (operator === null) {
-        if (value === "." && firstNumber.includes(".")) return
-        if (value === "." && firstNumber === "") firstNumber = "0"
-        firstNumber += value
+        firstNumber = appendInput(firstNumber, value)
     } else {
-        if (value === "." && secondNumber.includes(".")) return
-        if (value === "." && secondNumber === "") secondNumber = "0"
-        secondNumber += value
+        secondNumber = appendInput(secondNumber, value)
     }
 
     updateDisplay()
 })
-
